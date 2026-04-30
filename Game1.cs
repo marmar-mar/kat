@@ -29,7 +29,7 @@ namespace CatMergeRowPaw
             {
                 PreferredBackBufferWidth = 960,
                 PreferredBackBufferHeight = 560,
-                IsFullScreen = true,
+                IsFullScreen = false,
             };
             Content.RootDirectory = "Content";
             IsMouseVisible = true;
@@ -43,8 +43,11 @@ namespace CatMergeRowPaw
             _screenHeight = GraphicsAdapter.DefaultAdapter.CurrentDisplayMode.Height;
             _graphics.PreferredBackBufferWidth = _screenWidth;
             _graphics.PreferredBackBufferHeight = _screenHeight;
-            _graphics.IsFullScreen = true;
+            _graphics.IsFullScreen = false;
             _graphics.ApplyChanges();
+
+            Window.IsBorderless = true;
+            Window.Position = Point.Zero;
 
             _scaleX = (float)_screenWidth / 960f;
             _scaleY = (float)_screenHeight / 560f;
