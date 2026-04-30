@@ -13,8 +13,16 @@ namespace CatMergeRowPaw
             {
                 for (var x = 0; x < board.Width; x++)
                 {
-                    board.Cats[x, y] = null;
                     board.IsOpenCell[x, y] = IsInitialOpenCell(board, x, y);
+                    board.HasSandCover[x, y] = !board.IsOpenCell[x, y];
+                    if (board.IsOpenCell[x, y])
+                    {
+                        board.Cats[x, y] = null;
+                    }
+                    else
+                    {
+                        board.Cats[x, y] = new Cat(_random.Next(1, 4));
+                    }
                 }
             }
         }
@@ -57,6 +65,12 @@ namespace CatMergeRowPaw
                 return false;
             }
 
+            // Cannot merge two locked cells together, but can merge open cell with locked cell
+            if (!board.IsOpenCell[source.X, source.Y] && !board.IsOpenCell[target.X, target.Y])
+            {
+                return false;
+            }
+
             var sourceCat = board.Cats[source.X, source.Y];
             var targetCat = board.Cats[target.X, target.Y];
             if (sourceCat == null || targetCat == null)
@@ -78,36 +92,33 @@ namespace CatMergeRowPaw
             board.Cats[source.X, source.Y] = null;
             board.Cats[target.X, target.Y] = targetCat.Upgrade();
 
-            ExpandBrownZone(board, source);
-            ExpandBrownZone(board, target);
+            // Unlock target cell if it was locked
+            if (!board.IsOpenCell[target.X, target.Y])
+            {
+                board.IsOpenCell[target.X, target.Y] = true;
+            }
+
+            ClearAdjacentSand(board, target);
             return true;
         }
 
-        private void ExpandBrownZone(Board board, Point center)
+        private void ClearAdjacentSand(Board board, Point center)
         {
-            for (var dy = -1; dy <= 1; dy++)
+            // Clear sand on adjacent cells (horizontally and vertically only)
+            var directions = new[] { new Point(0, -1), new Point(0, 1), new Point(-1, 0), new Point(1, 0) };
+            foreach (var dir in directions)
             {
-                for (var dx = -1; dx <= 1; dx++)
+                var x = center.X + dir.X;
+                var y = center.Y + dir.Y;
+                if (!board.IsInside(x, y))
                 {
-                    if (dx == 0 && dy == 0)
-                    {
-                        continue;
-                    }
+                    continue;
+                }
 
-                    var x = center.X + dx;
-                    var y = center.Y + dy;
-                    if (!board.IsInside(x, y))
-                    {
-                        continue;
-                    }
-
-                    if (board.IsOpenCell[x, y] || board.Cats[x, y] != null)
-                    {
-                        continue;
-                    }
-
-                    board.IsOpenCell[x, y] = true;
-                    board.Cats[x, y] = new Cat(1);
+                // Clear sand if it exists
+                if (board.HasSandCover[x, y])
+                {
+                    board.HasSandCover[x, y] = false;
                 }
             }
         }

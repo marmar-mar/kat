@@ -31,6 +31,7 @@ namespace CatMergeRowPaw.Controllers
             Match3.Initialize();
             Merge.Initialize();
             _catInventory.Clear();
+            _catInventory.Add(new Cat(1));
             HasCatReward = false;
             _rewardGranted = false;
         }
@@ -156,7 +157,7 @@ namespace CatMergeRowPaw.Controllers
 
             if (SelectedMergeCell == null)
             {
-                if (Merge.Board.Cats[cell.X, cell.Y] != null)
+                if (Merge.Board.Cats[cell.X, cell.Y] != null && Merge.Board.IsOpenCell[cell.X, cell.Y])
                 {
                     SelectedMergeCell = cell;
                 }
@@ -165,7 +166,7 @@ namespace CatMergeRowPaw.Controllers
 
             if (SelectedMergeCell.Value != cell)
             {
-                if (Merge.Board.Cats[cell.X, cell.Y] == null)
+                if (Merge.Board.Cats[cell.X, cell.Y] == null && Merge.Board.IsOpenCell[cell.X, cell.Y])
                 {
                     var sourceCat = Merge.Board.Cats[SelectedMergeCell.Value.X, SelectedMergeCell.Value.Y];
                     Merge.Board.Cats[SelectedMergeCell.Value.X, SelectedMergeCell.Value.Y] = null;
@@ -203,7 +204,7 @@ namespace CatMergeRowPaw.Controllers
 
         private static bool IsBrownMergeCell(Board board, int x, int y)
         {
-            return board.IsOpenCell[x, y];
+            return board.IsOpenCell[x, y] || (board.Cats[x, y] != null && !board.HasSandCover[x, y]);
         }
 
         private static bool AreAdjacent(Point a, Point b)

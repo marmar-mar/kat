@@ -9,6 +9,7 @@ namespace CatMergeRowPaw
         public Tile?[,] Tiles { get; }
         public Cat?[,] Cats { get; }
         public bool[,] IsOpenCell { get; }
+        public bool[,] HasSandCover { get; }
 
         public Board(int width, int height)
         {
@@ -17,6 +18,7 @@ namespace CatMergeRowPaw
             Tiles = new Tile?[width, height];
             Cats = new Cat?[width, height];
             IsOpenCell = new bool[width, height];
+            HasSandCover = new bool[width, height];
         }
 
         public bool IsInside(int x, int y)

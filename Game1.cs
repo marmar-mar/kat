@@ -3,6 +3,7 @@ using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
 using CatMergeRowPaw.Controllers;
 using CatMergeRowPaw.Views;
+using System.IO;
 
 namespace CatMergeRowPaw
 {
@@ -13,6 +14,9 @@ namespace CatMergeRowPaw
         private Texture2D? _pixel;
         private TextRenderer? _textRenderer;
         private GameView? _view;
+        private Texture2D? _menuBackgroundTexture;
+        private Texture2D? _matchBackgroundTexture;
+        private Texture2D? _mergeBackgroundTexture;
         private readonly GameController _controller;
 
         private bool _mousePressedLastFrame;
@@ -62,8 +66,20 @@ namespace CatMergeRowPaw
             _pixel = new Texture2D(GraphicsDevice, 1, 1);
             _pixel.SetData(new[] { Color.White });
             _textRenderer = new TextRenderer(GraphicsDevice);
-            _view = new GameView(_spriteBatch, _pixel, _textRenderer);
+
+            var contentPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Content");
+            _menuBackgroundTexture = LoadTexture(Path.Combine(contentPath, "d4b18c06cd194c64ef427fa4e678d3cd.jpg"));
+            _matchBackgroundTexture = LoadTexture(Path.Combine(contentPath, "catinspace2.jpg"));
+            _mergeBackgroundTexture = LoadTexture(Path.Combine(contentPath, "catinspace1.jpg"));
+
+            _view = new GameView(_spriteBatch, _pixel, _textRenderer, _menuBackgroundTexture!, _matchBackgroundTexture!, _mergeBackgroundTexture!);
             _controller.Match3.CellHeight = _view.MatchBoardRect.Height / 8f;
+        }
+
+        private Texture2D LoadTexture(string path)
+        {
+            using var stream = File.OpenRead(path);
+            return Texture2D.FromStream(GraphicsDevice, stream);
         }
 
         protected override void Update(GameTime gameTime)
@@ -71,7 +87,7 @@ namespace CatMergeRowPaw
             var keyboard = Keyboard.GetState();
             if (WasKeyPressed(keyboard, Keys.Escape))
             {
-                if (_controller.CurrentMode == GameMode.Match3)
+                if (_controller.CurrentMode == GameMode.Match3 || _controller.CurrentMode == GameMode.Merge)
                 {
                     _controller.IsPaused = !_controller.IsPaused;
                 }
@@ -103,10 +119,6 @@ namespace CatMergeRowPaw
                     else if (_view.MergeButtonRect.Contains(scaledPos))
                     {
                         _controller.GoToMerge();
-                    }
-                    else if (_view.SettingsButtonRect.Contains(scaledPos))
-                    {
-                        _controller.GoToSettings();
                     }
                 }
                 else if (_controller.CurrentMode == GameMode.Match3)

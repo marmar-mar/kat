@@ -11,3 +11,8 @@
 /importer:FontDescriptionImporter
 /processor:FontDescriptionProcessor
 /build:Fonts/DefaultFont.spritefont
+
+#begin d4b18c06cd194c64ef427fa4e678d3cd.jpg
+/importer:TextureImporter
+/processor:TextureProcessor
+/build:d4b18c06cd194c64ef427fa4e678d3cd.jpg

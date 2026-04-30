@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Imaging;
+using System.Drawing.Text;
+using System.IO;
 using System.Runtime.InteropServices;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -15,30 +17,47 @@ namespace CatMergeRowPaw.Views
     {
         private readonly GraphicsDevice _graphicsDevice;
         private readonly Dictionary<string, Texture2D> _cache = new();
+        private readonly PrivateFontCollection _fontCollection = new();
+        private readonly FontFamily _fontFamily;
 
         public TextRenderer(GraphicsDevice graphicsDevice)
         {
             _graphicsDevice = graphicsDevice;
+            var fontPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Content", "Fonts", "Marua.otf");
+            if (File.Exists(fontPath))
+            {
+                _fontCollection.AddFontFile(fontPath);
+                _fontFamily = _fontCollection.Families.Length > 0 ? _fontCollection.Families[0] : new FontFamily("Arial");
+            }
+            else
+            {
+                _fontFamily = new FontFamily("Arial");
+            }
         }
 
         public Texture2D GetTextTexture(string text, XnaColor color)
         {
-            var key = text + "|" + color.PackedValue;
+            return GetTextTexture(text, color, 18f);
+        }
+
+        public Texture2D GetTextTexture(string text, XnaColor color, float size)
+        {
+            var key = text + "|" + color.PackedValue + "|" + size;
             if (_cache.TryGetValue(key, out var existing))
             {
                 return existing;
             }
 
-            var texture = CreateTextTexture(text, color);
+            var texture = CreateTextTexture(text, color, size);
             _cache[key] = texture;
             return texture;
         }
 
-        private Texture2D CreateTextTexture(string text, XnaColor color)
+        private Texture2D CreateTextTexture(string text, XnaColor color, float size)
         {
             using var measureBitmap = new Bitmap(1, 1, PixelFormat.Format32bppArgb);
             using var measureGraphics = Graphics.FromImage(measureBitmap);
-            var font = new Font("Arial", 18, FontStyle.Regular, GraphicsUnit.Pixel);
+            using var font = new Font(_fontFamily, size, FontStyle.Regular, GraphicsUnit.Pixel);
             var sizeF = measureGraphics.MeasureString(text, font);
             var width = Math.Max(1, (int)Math.Ceiling(sizeF.Width));
             var height = Math.Max(1, (int)Math.Ceiling(sizeF.Height));
