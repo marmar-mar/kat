@@ -43,14 +43,6 @@ namespace CatMergeRowPaw
                         board.Tiles[x, y] = CreateRandomTile();
                     }
                 }
-
-                for (var y = 0; y < board.Height; y++)
-                {
-                    for (var x = 0; x < board.Width; x++)
-                    {
-                        board.Tiles[x, y]!.IsSand = _random.NextDouble() < 0.8;
-                    }
-                }
             }
             while (HasAnyMatch(board));
         }

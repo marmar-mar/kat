@@ -12,6 +12,10 @@ namespace CatMergeRowPaw.Views
         private readonly Texture2D _menuBackgroundTexture;
         private readonly Texture2D _matchBackgroundTexture;
         private readonly Texture2D _mergeBackgroundTexture;
+        private readonly Texture2D[] _pawTextures;
+        private readonly Texture2D[] _catTextures;
+        private readonly Texture2D _floorTexture;
+        private readonly Texture2D _sandTexture;
 
         private static readonly Color GameTextPink = new Color(255, 182, 193);
         private static readonly Color GameBorderColor = new Color(0, 0, 0, 128);
@@ -21,8 +25,8 @@ namespace CatMergeRowPaw.Views
         public Rectangle InventoryPanelRect { get; } = new Rectangle(700, 140, 120, 120);
         public Rectangle MenuCatRect { get; } = new Rectangle(360, 80, 240, 240);
         public Rectangle MatchButtonRect { get; } = new Rectangle(320, 240, 320, 70);
-        public Rectangle MergeButtonRect { get; } = new Rectangle(320, 340, 320, 70);
-        public Rectangle SettingsButtonRect { get; } = new Rectangle(320, 420, 320, 70);
+        public Rectangle MergeButtonRect { get; } = new Rectangle(320, 330, 320, 70);
+        public Rectangle ExitButtonRect { get; } = new Rectangle(320, 420, 320, 70);
         public Rectangle BackButtonRect { get; } = new Rectangle(20, 20, 160, 50);
         public Rectangle LevelCompleteRect { get; } = new Rectangle(220, 200, 520, 180);
         public Rectangle LevelCompletePanelRect { get; } = new Rectangle(320, 120, 320, 320);
@@ -34,7 +38,7 @@ namespace CatMergeRowPaw.Views
         public Rectangle PauseExitRect { get; } = new Rectangle(380, 340, 200, 50);
         public Rectangle SettingsStretchRect { get; } = new Rectangle(320, 300, 320, 70);
 
-        public GameView(SpriteBatch spriteBatch, Texture2D pixel, TextRenderer textRenderer, Texture2D menuBackgroundTexture, Texture2D matchBackgroundTexture, Texture2D mergeBackgroundTexture)
+        public GameView(SpriteBatch spriteBatch, Texture2D pixel, TextRenderer textRenderer, Texture2D menuBackgroundTexture, Texture2D matchBackgroundTexture, Texture2D mergeBackgroundTexture, Texture2D[] pawTextures, Texture2D[] catTextures, Texture2D floorTexture, Texture2D sandTexture)
         {
             _spriteBatch = spriteBatch;
             _pixel = pixel;
@@ -42,6 +46,10 @@ namespace CatMergeRowPaw.Views
             _menuBackgroundTexture = menuBackgroundTexture;
             _matchBackgroundTexture = matchBackgroundTexture;
             _mergeBackgroundTexture = mergeBackgroundTexture;
+            _pawTextures = pawTextures;
+            _catTextures = catTextures;
+            _floorTexture = floorTexture;
+            _sandTexture = sandTexture;
         }
 
         public void Draw(GameMode mode, Match3Controller match3, Controllers.MergeController merge, Controllers.GameController controller, Point? selectedMatchCell, Point? selectedMergeCell, bool levelComplete, bool hasCatReward, bool isPaused)
@@ -93,24 +101,26 @@ namespace CatMergeRowPaw.Views
                         cellWidth - 4,
                         cellHeight - 4);
 
-                    var baseColor = GetMergeCellColor(board, x, y);
-                    DrawRectangle(cellRect, baseColor);
-
-                    if (board.Cats[x, y] != null && !board.HasSandCover[x, y])
+                    if (board.IsOpenCell[x, y])
                     {
-                        var cat = board.Cats[x, y]!;
-                        var inner = new Rectangle(cellRect.X + 6, cellRect.Y + 6, cellRect.Width - 12, cellRect.Height - 12);
-                        DrawRectangle(inner, cat.GetColor());
-                        if (cat.Level > 1)
+                        DrawTexture(cellRect, _floorTexture);
+                        if (board.Cats[x, y] != null)
                         {
-                            var levelRect = new Rectangle(inner.X + 4, inner.Y + 4, 10, 10);
-                            DrawRectangle(levelRect, Color.White);
+                            DrawTexture(cellRect, GetCatTexture(board.Cats[x, y]!.Level));
                         }
                     }
-
-                    if (board.HasSandCover[x, y])
+                    else if (board.HasSandCover[x, y])
                     {
-                        DrawRectangle(cellRect, new Color(210, 180, 140, 180));
+                        DrawTexture(cellRect, _sandTexture);
+                    }
+                    else
+                    {
+                        DrawTexture(cellRect, _floorTexture);
+                        if (board.Cats[x, y] != null)
+                        {
+                            DrawTexture(cellRect, GetCatTexture(board.Cats[x, y]!.Level));
+                        }
+                        DrawRectangle(cellRect, new Color(0, 0, 0, 120));
                     }
 
                     if (selectedCell.HasValue && selectedCell.Value.X == x && selectedCell.Value.Y == y)
@@ -123,14 +133,15 @@ namespace CatMergeRowPaw.Views
             DrawInventoryPanel(controller);
         }
 
-        private Color GetMergeCellColor(Board board, int x, int y)
+        private Texture2D GetPawTexture(TileType type)
         {
-            if (board.IsOpenCell[x, y])
-            {
-                return new Color(120, 80, 40);
-            }
+            return _pawTextures[(int)type % _pawTextures.Length];
+        }
 
-            return new Color(225, 205, 170);
+        private Texture2D GetCatTexture(int level)
+        {
+            var index = MathHelper.Clamp(level - 1, 0, _catTextures.Length - 1);
+            return _catTextures[index];
         }
 
         private void DrawInventoryPanel(Controllers.GameController controller)
@@ -158,7 +169,7 @@ namespace CatMergeRowPaw.Views
         private void DrawMenu(bool hasCatReward)
         {
             _spriteBatch.Draw(_menuBackgroundTexture, new Rectangle(0, 0, 960, 560), Color.White);
-            DrawCenteredTitleWithShadow("Cat Merge Row Paw", 90, Color.Black, new Color(0, 0, 0, 140));
+            DrawCenteredTitleWithShadow("Cat Merge Row Paw", 80, Color.Black, new Color(0, 0, 0, 140));
 
             DrawRectangle(MatchButtonRect, new Color(0, 0, 0, 128));
             DrawBorder(MatchButtonRect, Color.White);
@@ -167,6 +178,10 @@ namespace CatMergeRowPaw.Views
             DrawRectangle(MergeButtonRect, new Color(0, 0, 0, 128));
             DrawBorder(MergeButtonRect, Color.White);
             DrawCenteredText("Песочное поле", MergeButtonRect, GameTextPink);
+
+            DrawRectangle(ExitButtonRect, new Color(0, 0, 0, 128));
+            DrawBorder(ExitButtonRect, Color.White);
+            DrawCenteredText("Выйти из игры", ExitButtonRect, GameTextPink);
         }
 
         private void DrawLevelCompletePanel()
@@ -250,21 +265,18 @@ namespace CatMergeRowPaw.Views
                     var yOffset = match3.GetTileYOffset(new Point(x, y));
                     cellRect.Y += (int)yOffset;
 
+                    DrawRectangle(cellRect, new Color(25, 25, 35));
+
                     if (tile != null)
                     {
-                        DrawRectangle(cellRect, tile.GetColor());
-                        if (tile.IsSand)
-                        {
-                            var sandColor = new Color(210, 180, 140, 180);
-                            DrawRectangle(cellRect, sandColor);
-                        }
+                        DrawTexture(cellRect, GetPawTexture(tile.Type));
                     }
                     else
                     {
                         DrawRectangle(cellRect, new Color(50, 50, 80));
                     }
 
-                            if (selectedCell.HasValue && selectedCell.Value.X == x && selectedCell.Value.Y == y)
+                    if (selectedCell.HasValue && selectedCell.Value.X == x && selectedCell.Value.Y == y)
                     {
                         DrawBorder(cellRect, GameBorderColor);
                     }
@@ -317,6 +329,16 @@ namespace CatMergeRowPaw.Views
         private void DrawRectangle(Rectangle rect, Color color)
         {
             _spriteBatch.Draw(_pixel, rect, color);
+        }
+
+        private void DrawTexture(Rectangle rect, Texture2D texture, Color color)
+        {
+            _spriteBatch.Draw(texture, rect, color);
+        }
+
+        private void DrawTexture(Rectangle rect, Texture2D texture)
+        {
+            _spriteBatch.Draw(texture, rect, Color.White);
         }
 
         private void DrawPauseMenu()

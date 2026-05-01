@@ -72,7 +72,22 @@ namespace CatMergeRowPaw
             _matchBackgroundTexture = LoadTexture(Path.Combine(contentPath, "catinspace2.jpg"));
             _mergeBackgroundTexture = LoadTexture(Path.Combine(contentPath, "catinspace1.jpg"));
 
-            _view = new GameView(_spriteBatch, _pixel, _textRenderer, _menuBackgroundTexture!, _matchBackgroundTexture!, _mergeBackgroundTexture!);
+            var pawTextures = new Texture2D[9];
+            for (var i = 0; i < pawTextures.Length; i++)
+            {
+                pawTextures[i] = LoadTexture(Path.Combine(contentPath, "paws", $"paw{i + 1}.png"));
+            }
+
+            var catTextures = new Texture2D[8];
+            for (var i = 0; i < catTextures.Length; i++)
+            {
+                catTextures[i] = LoadTexture(Path.Combine(contentPath, "cats", $"{i + 1}.png"));
+            }
+
+            var floorTexture = LoadTexture(Path.Combine(contentPath, "floor.png"));
+            var sandTexture = LoadTexture(Path.Combine(contentPath, "sand.png"));
+
+            _view = new GameView(_spriteBatch, _pixel, _textRenderer, _menuBackgroundTexture!, _matchBackgroundTexture!, _mergeBackgroundTexture!, pawTextures, catTextures, floorTexture, sandTexture);
             _controller.Match3.CellHeight = _view.MatchBoardRect.Height / 8f;
         }
 
@@ -119,6 +134,10 @@ namespace CatMergeRowPaw
                     else if (_view.MergeButtonRect.Contains(scaledPos))
                     {
                         _controller.GoToMerge();
+                    }
+                    else if (_view.ExitButtonRect.Contains(scaledPos))
+                    {
+                        Exit();
                     }
                 }
                 else if (_controller.CurrentMode == GameMode.Match3)
