@@ -79,10 +79,3 @@
 ```bash
 dotnet restore
 dotnet build
-
-Запустите проект:
-
-```
-dotnet run
-```
-
