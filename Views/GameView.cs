@@ -22,7 +22,7 @@ namespace CatMergeRowPaw.Views
 
         public Rectangle MatchBoardRect { get; } = new Rectangle(240, 90, 480, 430);
         public Rectangle MergeBoardRect { get; } = new Rectangle(280, 80, 400, 400);
-        public Rectangle InventoryPanelRect { get; } = new Rectangle(700, 140, 120, 120);
+        public Rectangle InventoryPanelRect { get; } = new Rectangle(700, 140, 120, 140);
         public Rectangle MenuCatRect { get; } = new Rectangle(360, 80, 240, 240);
         public Rectangle MatchButtonRect { get; } = new Rectangle(320, 240, 320, 70);
         public Rectangle MergeButtonRect { get; } = new Rectangle(320, 330, 320, 70);
@@ -33,9 +33,9 @@ namespace CatMergeRowPaw.Views
         public Rectangle LevelNextRect { get; } = new Rectangle(360, 220, 240, 60);
         public Rectangle LevelMenuRect { get; } = new Rectangle(360, 290, 240, 60);
         public Rectangle LevelExitRect { get; } = new Rectangle(360, 360, 240, 60);
-        public Rectangle PauseContinueRect { get; } = new Rectangle(380, 200, 200, 50);
-        public Rectangle PauseMenuRect { get; } = new Rectangle(380, 270, 200, 50);
-        public Rectangle PauseExitRect { get; } = new Rectangle(380, 340, 200, 50);
+        public Rectangle PauseContinueRect { get; } = new Rectangle(270, 200, 420, 60);
+        public Rectangle PauseMenuRect { get; } = new Rectangle(270, 270, 420, 60);
+        public Rectangle PauseExitRect { get; } = new Rectangle(270, 340, 420, 60);
         public Rectangle SettingsStretchRect { get; } = new Rectangle(320, 300, 320, 70);
 
         public GameView(SpriteBatch spriteBatch, Texture2D pixel, TextRenderer textRenderer, Texture2D menuBackgroundTexture, Texture2D matchBackgroundTexture, Texture2D mergeBackgroundTexture, Texture2D[] pawTextures, Texture2D[] catTextures, Texture2D floorTexture, Texture2D sandTexture)
@@ -83,7 +83,7 @@ namespace CatMergeRowPaw.Views
             _spriteBatch.Draw(_mergeBackgroundTexture, new Rectangle(0, 0, 960, 560), Color.White);
             DrawRectangle(BackButtonRect, new Color(0, 0, 0, 128));
             DrawBorder(BackButtonRect, GameBorderColor);
-            DrawText("Меню", new Vector2(BackButtonRect.X + 14, BackButtonRect.Y + 12), GameTextPink);
+            DrawCenteredText("Меню", BackButtonRect, GameTextPink);
             DrawCenteredTitleWithShadow("Песочное поле", 10, GameTextPink, new Color(0, 0, 0, 160));
 
             DrawRectangle(MergeBoardRect, new Color(0, 0, 0, 150));
@@ -146,47 +146,46 @@ namespace CatMergeRowPaw.Views
 
         private void DrawInventoryPanel(Controllers.GameController controller)
         {
-            DrawRectangle(InventoryPanelRect, new Color(0, 0, 0, 128));
+            DrawRectangle(InventoryPanelRect, new Color(0, 0, 0, 180));
             DrawBorder(InventoryPanelRect, GameBorderColor);
-            DrawCenteredText("Котики", new Rectangle(InventoryPanelRect.X, InventoryPanelRect.Y + 8, InventoryPanelRect.Width, 22), GameTextPink);
+            DrawCenteredText("Котики", new Rectangle(InventoryPanelRect.X, InventoryPanelRect.Y + 8, InventoryPanelRect.Width, 26), GameTextPink);
 
-            var iconSize = 16;
-            var iconSpacing = 20;
-            var startX = InventoryPanelRect.X + 10;
-            var startY = InventoryPanelRect.Y + 40;
-            var drawCount = System.Math.Min(6, controller.CatInventory.Count);
+            var iconSize = 24;
+            var iconSpacing = 28;
+            var startX = InventoryPanelRect.X + 8;
+            var startY = InventoryPanelRect.Y + 42;
+            var drawCount = System.Math.Min(4, controller.CatInventory.Count);
 
             for (var i = 0; i < drawCount; i++)
             {
-                var iconRect = new Rectangle(startX + (i % 3) * iconSpacing, startY + (i / 3) * iconSpacing, iconSize, iconSize);
-                DrawRectangle(iconRect, controller.CatInventory[i].GetColor());
+                var iconRect = new Rectangle(startX + (i % 2) * iconSpacing, startY + (i / 2) * iconSpacing, iconSize, iconSize);
+                DrawTexture(iconRect, GetCatTexture(1));
                 DrawBorder(iconRect, GameBorderColor);
             }
 
-            DrawCenteredText(controller.UnplacedCatCount.ToString(), new Rectangle(InventoryPanelRect.X, InventoryPanelRect.Y + 80, InventoryPanelRect.Width, InventoryPanelRect.Height - 80), GameTextPink);
+            DrawCenteredText(controller.UnplacedCatCount.ToString(), new Rectangle(InventoryPanelRect.X, InventoryPanelRect.Y + 110, InventoryPanelRect.Width, InventoryPanelRect.Height - 110), GameTextPink);
         }
 
         private void DrawMenu(bool hasCatReward)
         {
             _spriteBatch.Draw(_menuBackgroundTexture, new Rectangle(0, 0, 960, 560), Color.White);
-            DrawCenteredTitleWithShadow("Cat Merge Row Paw", 80, Color.Black, new Color(0, 0, 0, 140));
+            DrawCenteredTitleWithShadow("Cat Merge Row Paw", 84, Color.Black, new Color(0, 0, 0, 140), 32f);
 
-            DrawRectangle(MatchButtonRect, new Color(0, 0, 0, 128));
-            DrawBorder(MatchButtonRect, Color.White);
+            DrawRectangle(MatchButtonRect, new Color(0, 0, 0, 180));
+            DrawBorder(MatchButtonRect, Color.Black);
             DrawCenteredText("Три в ряд", MatchButtonRect, GameTextPink);
 
-            DrawRectangle(MergeButtonRect, new Color(0, 0, 0, 128));
-            DrawBorder(MergeButtonRect, Color.White);
+            DrawRectangle(MergeButtonRect, new Color(0, 0, 0, 180));
+            DrawBorder(MergeButtonRect, Color.Black);
             DrawCenteredText("Песочное поле", MergeButtonRect, GameTextPink);
 
-            DrawRectangle(ExitButtonRect, new Color(0, 0, 0, 128));
-            DrawBorder(ExitButtonRect, Color.White);
+            DrawRectangle(ExitButtonRect, new Color(0, 0, 0, 180));
+            DrawBorder(ExitButtonRect, Color.Black);
             DrawCenteredText("Выйти из игры", ExitButtonRect, GameTextPink);
         }
 
         private void DrawLevelCompletePanel()
         {
-            DrawRectangle(new Rectangle(0, 0, 960, 560), new Color(0, 0, 0, 150));
             DrawRectangle(LevelCompletePanelRect, new Color(0, 0, 0, 180));
             DrawBorder(LevelCompletePanelRect, GameBorderColor);
 
@@ -224,14 +223,14 @@ namespace CatMergeRowPaw.Views
             _spriteBatch.Draw(_matchBackgroundTexture, new Rectangle(0, 0, 960, 560), Color.White);
             DrawRectangle(BackButtonRect, new Color(0, 0, 0, 128));
             DrawBorder(BackButtonRect, GameBorderColor);
-            DrawText("Меню", new Vector2(BackButtonRect.X + 14, BackButtonRect.Y + 12), GameTextPink);
+            DrawCenteredText("Меню", BackButtonRect, GameTextPink);
 
-            var infoPanelWidth = 560;
+            var infoPanelWidth = 640;
             var infoPanelHeight = 32;
             var infoPanelX = (960 - infoPanelWidth) / 2;
             var infoPanelY = 10;
-            var levelPanel = new Rectangle(infoPanelX, infoPanelY, infoPanelWidth / 2 - 6, infoPanelHeight);
-            var remainingPanel = new Rectangle(infoPanelX + infoPanelWidth / 2 + 6, infoPanelY, infoPanelWidth / 2 - 6, infoPanelHeight);
+            var levelPanel = new Rectangle(infoPanelX, infoPanelY, infoPanelWidth / 2 - 8, infoPanelHeight);
+            var remainingPanel = new Rectangle(infoPanelX + infoPanelWidth / 2 + 8, infoPanelY, infoPanelWidth / 2 - 8, infoPanelHeight);
             var scoreRect = new Rectangle(infoPanelX, infoPanelY + infoPanelHeight + 10, infoPanelWidth, 24);
 
             DrawRectangle(levelPanel, new Color(0, 0, 0, 128));
@@ -285,7 +284,6 @@ namespace CatMergeRowPaw.Views
 
             if (levelComplete && match3.CurrentLevel == 1)
             {
-                DrawRectangle(LevelCompleteRect, new Color(0, 0, 0, 180));
                 var inner = new Rectangle(LevelCompleteRect.X + 10, LevelCompleteRect.Y + 10, LevelCompleteRect.Width - 20, LevelCompleteRect.Height - 20);
                 DrawRectangle(inner, new Color(0, 0, 0, 180));
                 DrawBorder(inner, GameBorderColor);
@@ -318,9 +316,9 @@ namespace CatMergeRowPaw.Views
             _spriteBatch.Draw(texture, position, Color.White);
         }
 
-        private void DrawCenteredTitleWithShadow(string text, int topY, Color color, Color shadowColor)
+        private void DrawCenteredTitleWithShadow(string text, int topY, Color color, Color shadowColor, float size = 24f)
         {
-            var texture = _textRenderer.GetTextTexture(text, color, 40f);
+            var texture = _textRenderer.GetTextTexture(text, color, size);
             var position = new Vector2((960 - texture.Width) / 2, topY);
             _spriteBatch.Draw(texture, position + new Vector2(4, 4), shadowColor);
             _spriteBatch.Draw(texture, position, color);
@@ -346,15 +344,15 @@ namespace CatMergeRowPaw.Views
             DrawRectangle(new Rectangle(0, 0, 960, 560), new Color(0, 0, 0, 180));
             DrawRectangle(PauseContinueRect, new Color(0, 0, 0, 128));
             DrawBorder(PauseContinueRect, GameBorderColor);
-            DrawText("Продолжить игру", new Vector2(PauseContinueRect.X + 10, PauseContinueRect.Y + 10), GameTextPink);
+            DrawCenteredText("Продолжить игру", PauseContinueRect, GameTextPink);
 
             DrawRectangle(PauseMenuRect, new Color(0, 0, 0, 128));
             DrawBorder(PauseMenuRect, GameBorderColor);
-            DrawText("Вернуться в меню", new Vector2(PauseMenuRect.X + 10, PauseMenuRect.Y + 10), GameTextPink);
+            DrawCenteredText("Вернуться в меню", PauseMenuRect, GameTextPink);
 
             DrawRectangle(PauseExitRect, new Color(0, 0, 0, 128));
             DrawBorder(PauseExitRect, GameBorderColor);
-            DrawText("Выйти из игры", new Vector2(PauseExitRect.X + 10, PauseExitRect.Y + 10), GameTextPink);
+            DrawCenteredText("Выйти из игры", PauseExitRect, GameTextPink);
         }
 
         private void DrawBorder(Rectangle rect, Color color)
