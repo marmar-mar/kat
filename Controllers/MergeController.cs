@@ -7,6 +7,10 @@ namespace CatMergeRowPaw.Controllers
         public Board Board { get; }
         private readonly MergeSystem _mergeSystem;
 
+        public int CurrentLevel => _mergeSystem.CurrentLevel;
+        public int MaxLevel => _mergeSystem.MaxLevel;
+        public bool IsFinalLevel => _mergeSystem.IsFinalLevel;
+
         public MergeController()
         {
             Board = new Board(10, 10);
@@ -15,7 +19,17 @@ namespace CatMergeRowPaw.Controllers
 
         public void Initialize()
         {
-            _mergeSystem.InitializeMergeBoard(Board);
+            _mergeSystem.StartLevel(Board, 1);
+        }
+
+        public bool IsLevelComplete()
+        {
+            return _mergeSystem.IsLevelComplete(Board);
+        }
+
+        public void PrepareNextLevel()
+        {
+            _mergeSystem.PrepareNextLevel(Board);
         }
 
         public bool AddCat(Cat cat)

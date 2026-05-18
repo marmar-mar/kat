@@ -142,7 +142,7 @@ namespace CatMergeRowPaw
                 }
                 else if (_controller.CurrentMode == GameMode.Match3)
                 {
-                    if (_controller.Match3.IsLevelComplete() && _controller.Match3.CurrentLevel > 1)
+                    if (_controller.Match3.IsLevelComplete())
                     {
                         if (_view.LevelNextRect.Contains(scaledPos))
                         {
@@ -161,7 +161,7 @@ namespace CatMergeRowPaw
                     {
                         if (_view.BackButtonRect.Contains(scaledPos))
                         {
-                            _controller.GoToMenu();
+                            _controller.IsPaused = true;
                         }
                         else
                         {
@@ -218,8 +218,15 @@ namespace CatMergeRowPaw
                 }
                 else if (_view.PauseMenuRect.Contains(scaledPos))
                 {
-                    _controller.GoToMenu();
-                    _controller.IsPaused = false;
+                    if (_controller.CurrentMode == GameMode.Match3)
+                    {
+                        _controller.ReturnMatch3ToMenu();
+                    }
+                    else
+                    {
+                        _controller.IsPaused = false;
+                        _controller.GoToMenu();
+                    }
                 }
                 else if (_view.PauseExitRect.Contains(scaledPos))
                 {

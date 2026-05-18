@@ -61,6 +61,12 @@ namespace CatMergeRowPaw.Controllers
             _match3System.PrepareNextLevel(Board);
         }
 
+        public void RestartCurrentLevel()
+        {
+            _animatingTiles.Clear();
+            _match3System.StartLevel(Board, CurrentLevel);
+        }
+
         public void ResolveMatches()
         {
             if (IsLevelComplete())

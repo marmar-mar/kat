@@ -6,6 +6,16 @@ namespace CatMergeRowPaw
     public class MergeSystem
     {
         private readonly Random _random = new();
+        public int CurrentLevel { get; private set; } = 1;
+        public int TargetCatLevel { get; } = 8;
+        public int MaxLevel { get; } = 5;
+        public bool IsFinalLevel => CurrentLevel >= MaxLevel;
+
+        public void StartLevel(Board board, int level)
+        {
+            CurrentLevel = Math.Max(1, Math.Min(level, MaxLevel));
+            InitializeMergeBoard(board);
+        }
 
         public void InitializeMergeBoard(Board board)
         {
@@ -25,6 +35,30 @@ namespace CatMergeRowPaw
                     }
                 }
             }
+        }
+
+        public void PrepareNextLevel(Board board)
+        {
+            if (CurrentLevel < MaxLevel)
+            {
+                StartLevel(board, CurrentLevel + 1);
+            }
+        }
+
+        public bool IsLevelComplete(Board board)
+        {
+            for (var y = 0; y < board.Height; y++)
+            {
+                for (var x = 0; x < board.Width; x++)
+                {
+                    var cat = board.Cats[x, y];
+                    if (cat != null && cat.Level >= TargetCatLevel)
+                    {
+                        return true;
+                    }
+                }
+            }
+            return false;
         }
 
         private static bool IsInitialOpenCell(Board board, int x, int y)

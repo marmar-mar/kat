@@ -12,6 +12,7 @@ namespace CatMergeRowPaw.Controllers
         public Point? SelectedMergeCell { get; private set; }
         public bool HasCatReward { get; private set; }
         public bool IsPaused { get; set; }
+        public bool ResetMatch3OnNextReturn { get; private set; }
         public bool StretchToFill = true;
         private readonly List<Cat> _catInventory = new();
         public IReadOnlyList<Cat> CatInventory => _catInventory.AsReadOnly();
@@ -98,7 +99,12 @@ namespace CatMergeRowPaw.Controllers
 
         public void GoToMatch3()
         {
-            if (Match3.IsLevelComplete())
+            if (ResetMatch3OnNextReturn && !Match3.IsLevelComplete())
+            {
+                Match3.RestartCurrentLevel();
+                ResetMatch3OnNextReturn = false;
+            }
+            else if (Match3.IsLevelComplete())
             {
                 Match3.PrepareNextLevel();
                 HasCatReward = false;
@@ -119,6 +125,13 @@ namespace CatMergeRowPaw.Controllers
         {
             CurrentMode = GameMode.Menu;
             ClearSelection();
+        }
+
+        public void ReturnMatch3ToMenu()
+        {
+            IsPaused = false;
+            ResetMatch3OnNextReturn = true;
+            GoToMenu();
         }
 
         public void GoToSettings()
