@@ -102,7 +102,19 @@ namespace CatMergeRowPaw
             var keyboard = Keyboard.GetState();
             if (WasKeyPressed(keyboard, Keys.Escape))
             {
-                if (_controller.CurrentMode == GameMode.Match3 || _controller.CurrentMode == GameMode.Merge)
+                if (_controller.CurrentMode == GameMode.Match3)
+                {
+                    // If match3 shows level-complete panel, go straight to menu
+                    if (_controller.Match3.IsLevelComplete())
+                    {
+                        _controller.GoToMenu();
+                    }
+                    else
+                    {
+                        _controller.IsPaused = !_controller.IsPaused;
+                    }
+                }
+                else if (_controller.CurrentMode == GameMode.Merge)
                 {
                     _controller.IsPaused = !_controller.IsPaused;
                 }
@@ -142,7 +154,12 @@ namespace CatMergeRowPaw
                 }
                 else if (_controller.CurrentMode == GameMode.Match3)
                 {
-                    if (_controller.Match3.IsLevelComplete())
+                    // If instruction overlay is open, any click closes it first
+                    if (_controller.ShowMatch3Instruction)
+                    {
+                        _controller.ShowMatch3Instruction = false;
+                    }
+                    else if (_controller.Match3.IsLevelComplete())
                     {
                         if (_view.LevelNextRect.Contains(scaledPos))
                         {
@@ -159,7 +176,12 @@ namespace CatMergeRowPaw
                     }
                     else
                     {
-                        if (_view.BackButtonRect.Contains(scaledPos))
+                        // Instruction button sits under the Menu button
+                        if (_view.InstructionRect.Contains(scaledPos))
+                        {
+                            _controller.ShowMatch3Instruction = true;
+                        }
+                        else if (_view.BackButtonRect.Contains(scaledPos))
                         {
                             _controller.IsPaused = true;
                         }
@@ -175,7 +197,31 @@ namespace CatMergeRowPaw
                 }
                 else if (_controller.CurrentMode == GameMode.Merge)
                 {
-                    if (_view.BackButtonRect.Contains(scaledPos))
+                    // If merge instruction overlay open, any click closes it first
+                    if (_controller.ShowMergeInstruction)
+                    {
+                        _controller.ShowMergeInstruction = false;
+                    }
+                    else if (_controller.Merge.IsLevelComplete())
+                    {
+                        if (_view.LevelNextRect.Contains(scaledPos) && !_controller.Merge.IsFinalLevel)
+                        {
+                            _controller.Merge.PrepareNextLevel();
+                        }
+                        else if (_view.LevelMenuRect.Contains(scaledPos))
+                        {
+                            _controller.GoToMenu();
+                        }
+                        else if (_view.LevelExitRect.Contains(scaledPos))
+                        {
+                            Exit();
+                        }
+                    }
+                    else if (_view.InstructionRect.Contains(scaledPos))
+                    {
+                        _controller.ShowMergeInstruction = true;
+                    }
+                    else if (_view.BackButtonRect.Contains(scaledPos))
                     {
                         _controller.GoToMenu();
                     }

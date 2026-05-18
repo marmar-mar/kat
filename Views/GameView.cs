@@ -1,6 +1,7 @@
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using CatMergeRowPaw.Controllers;
+using System.Collections.Generic;
 
 namespace CatMergeRowPaw.Views
 {
@@ -28,8 +29,9 @@ namespace CatMergeRowPaw.Views
         public Rectangle MergeButtonRect { get; } = new Rectangle(320, 330, 320, 70);
         public Rectangle ExitButtonRect { get; } = new Rectangle(320, 420, 320, 70);
         public Rectangle BackButtonRect { get; } = new Rectangle(20, 20, 160, 50);
-        public Rectangle LevelCompleteRect { get; } = new Rectangle(220, 200, 520, 180);
+        public Rectangle LevelCompleteRect { get; } = new Rectangle(160, 200, 640, 220);
         public Rectangle LevelCompletePanelRect { get; } = new Rectangle(220, 110, 520, 360);
+        public Rectangle InstructionRect { get; } = new Rectangle(20, 80, 160, 50);
         public Rectangle LevelNextRect { get; } = new Rectangle(310, 240, 340, 60);
         public Rectangle LevelMenuRect { get; } = new Rectangle(310, 315, 340, 60);
         public Rectangle LevelExitRect { get; } = new Rectangle(310, 390, 340, 60);
@@ -64,7 +66,7 @@ namespace CatMergeRowPaw.Views
             }
             else if (mode == GameMode.Match3)
             {
-                DrawMatchBoard(match3, selectedMatchCell, levelComplete, match3.GetAnimatingTiles());
+                DrawMatchBoard(match3, selectedMatchCell, levelComplete, match3.GetAnimatingTiles(), controller);
             }
             else if (mode == GameMode.Merge)
             {
@@ -89,10 +91,15 @@ namespace CatMergeRowPaw.Views
             DrawBorder(BackButtonRect, GameBorderColor);
             DrawCenteredText("Меню", BackButtonRect, GameTextPink);
 
+            // Instruction button below Menu (for Merge mode)
+            DrawRectangle(InstructionRect, new Color(0, 0, 0, 128));
+            DrawBorder(InstructionRect, GameBorderColor);
+            DrawCenteredTextFit("Инструкция", InstructionRect, GameTextPink, 20f);
+
             var mergeTitleRect = new Rectangle((960 - 240) / 2, 10, 240, 40);
             DrawRectangle(mergeTitleRect, new Color(0, 0, 0, 160));
             DrawBorder(mergeTitleRect, GameBorderColor);
-            DrawCenteredText($"Уровень {merge.CurrentLevel}/{merge.MaxLevel}", mergeTitleRect, GameTextPink);
+            DrawCenteredText($"Уровень {merge.CurrentLevel}", mergeTitleRect, GameTextPink);
 
             DrawRectangle(MergeBoardRect, new Color(0, 0, 0, 150));
             var board = merge.Board;
@@ -144,6 +151,47 @@ namespace CatMergeRowPaw.Views
             {
                 DrawMergeCompletePanel(merge);
             }
+
+            // Draw instruction overlay for Merge mode if requested
+            if (controller.ShowMergeInstruction)
+            {
+                DrawRectangle(new Rectangle(0, 0, 960, 560), new Color(0, 0, 0, 180));
+
+                var lines = new[]
+                {
+                    "Вы попали в режим «Песочное поле»!",
+                    "",
+                    "Большая часть поля скрыта под слоем песка. Ваша задача — соединять котиков, которые находятся рядом с песчаными клетками.",
+                    "Каждое такое соединение убирает песок и открывает нового котика из-под завала.",
+                    "",
+                    "Но будьте внимательны: открытые котики оказываются под замком! Чтобы снять замок, нужно соединить этого котика с его парой — таким же котиком на поле.",
+                    "",
+                    "Очистите всё поле от песка и раскройте всех котиков, чтобы пройти уровень!"
+                };
+
+                var textures = new List<Texture2D>();
+                const float size = 18f;
+                float totalHeight = 0f;
+                float spacing = 8f;
+
+                foreach (var line in lines)
+                {
+                    var tex = _textRenderer.GetTextTexture(line, GameTextPink, size);
+                    textures.Add(tex);
+                    totalHeight += tex.Height;
+                }
+
+                totalHeight += spacing * (textures.Count - 1);
+
+                float startY = (560 - totalHeight) / 2f;
+                for (int i = 0; i < textures.Count; i++)
+                {
+                    var tex = textures[i];
+                    var pos = new Vector2((960 - tex.Width) / 2f, startY);
+                    _spriteBatch.Draw(tex, pos, Color.White);
+                    startY += tex.Height + spacing;
+                }
+            }
         }
 
         private void DrawMergeCompletePanel(Controllers.MergeController merge)
@@ -151,9 +199,7 @@ namespace CatMergeRowPaw.Views
             DrawRectangle(LevelCompletePanelRect, new Color(0, 0, 0, 200));
             DrawBorder(LevelCompletePanelRect, GameBorderColor);
 
-            DrawCenteredText("Вы прошли уровень!", new Rectangle(LevelCompletePanelRect.X, LevelCompletePanelRect.Y + 24, LevelCompletePanelRect.Width, 32), GameTextPink);
-            DrawCenteredText($"Уровень {merge.CurrentLevel} пройден", new Rectangle(LevelCompletePanelRect.X + 20, LevelCompletePanelRect.Y + 70, LevelCompletePanelRect.Width - 40, 60), GameTextPink);
-            DrawCenteredText("Нажмите следующий уровень или вернитесь в меню.", new Rectangle(LevelCompletePanelRect.X + 20, LevelCompletePanelRect.Y + 120, LevelCompletePanelRect.Width - 40, 60), GameTextPink);
+            DrawCenteredText("Уровень пройден!", new Rectangle(LevelCompletePanelRect.X, LevelCompletePanelRect.Y + 24, LevelCompletePanelRect.Width, 32), GameTextPink);
 
             DrawRectangle(LevelNextRect, new Color(0, 0, 0, 128));
             DrawBorder(LevelNextRect, GameBorderColor);
@@ -204,7 +250,7 @@ namespace CatMergeRowPaw.Views
         private void DrawMenu(bool hasCatReward)
         {
             _spriteBatch.Draw(_menuBackgroundTexture, new Rectangle(0, 0, 960, 560), Color.White);
-            DrawCenteredTitleWithShadow("Cat Merge Row Paw", 120, Color.Black, new Color(0, 0, 0, 140), 32f);
+            DrawCenteredTitle("Cat Merge Row Paw", 120, Color.Black);
 
             DrawRectangle(MatchButtonRect, new Color(0, 0, 0, 180));
             DrawBorder(MatchButtonRect, Color.Black);
@@ -225,7 +271,6 @@ namespace CatMergeRowPaw.Views
             DrawBorder(LevelCompletePanelRect, GameBorderColor);
 
             DrawCenteredText("Уровень пройден!", new Rectangle(LevelCompletePanelRect.X, LevelCompletePanelRect.Y + 24, LevelCompletePanelRect.Width, 32), GameTextPink);
-            DrawCenteredText("Вернитесь в меню и переходите на песочное поле!", new Rectangle(LevelCompletePanelRect.X + 20, LevelCompletePanelRect.Y + 70, LevelCompletePanelRect.Width - 40, 80), GameTextPink);
 
             DrawRectangle(LevelNextRect, new Color(0, 0, 0, 128));
             DrawBorder(LevelNextRect, GameBorderColor);
@@ -272,12 +317,17 @@ namespace CatMergeRowPaw.Views
             DrawText("Назад", new Vector2(BackButtonRect.X + 14, BackButtonRect.Y + 12), Color.Black);
         }
 
-        private void DrawMatchBoard(Match3Controller match3, Point? selectedCell, bool levelComplete, IEnumerable<Controllers.TileAnimation> animatingTiles)
+        private void DrawMatchBoard(Match3Controller match3, Point? selectedCell, bool levelComplete, IEnumerable<Controllers.TileAnimation> animatingTiles, Controllers.GameController controller)
         {
             _spriteBatch.Draw(_matchBackgroundTexture, new Rectangle(0, 0, 960, 560), Color.White);
             DrawRectangle(BackButtonRect, new Color(0, 0, 0, 128));
             DrawBorder(BackButtonRect, GameBorderColor);
             DrawCenteredText("Меню", BackButtonRect, GameTextPink);
+
+            // Instruction button below Menu
+            DrawRectangle(InstructionRect, new Color(0, 0, 0, 128));
+            DrawBorder(InstructionRect, GameBorderColor);
+            DrawCenteredTextFit("Инструкция", InstructionRect, GameTextPink, 20f);
 
             var infoPanelHeight = 32;
             var levelPanelWidth = 180;
@@ -343,12 +393,70 @@ namespace CatMergeRowPaw.Views
                 DrawRectangle(inner, new Color(0, 0, 0, 180));
                 DrawBorder(inner, GameBorderColor);
                 DrawCenteredText("Уровень пройден!", new Rectangle(inner.X, inner.Y + 20, inner.Width, 30), GameTextPink);
-                DrawCenteredText("Вернитесь в меню и переходите в Песочное поле!", new Rectangle(inner.X + 10, inner.Y + 70, inner.Width - 20, 60), GameTextPink);
+                DrawCenteredText("Вернитесь в меню и переходите на песочное поле!", new Rectangle(inner.X + 10, inner.Y + 70, inner.Width - 20, 80), GameTextPink);
             }
             else if (levelComplete && match3.CurrentLevel > 1)
             {
                 DrawLevelCompletePanel();
             }
+
+            // Draw instruction overlay if requested
+            if (controller.ShowMatch3Instruction)
+            {
+                DrawRectangle(new Rectangle(0, 0, 960, 560), new Color(0, 0, 0, 180));
+
+                var lines = new[]
+                {
+                    "Вы попали в режим «Три в ряд»!",
+                    "Ваша задача — искать и соединять тройки одинаковых элементов-лапок.",
+                    "Как только тройка собрана, она исчезает с поля, принося вам очки.",
+                    "Чем больше комбинаций вы найдёте — тем быстрее очистите уровень и перейдёте дальше."
+                };
+
+                var textures = new List<Texture2D>();
+                const float size = 18f;
+                float totalHeight = 0f;
+                float spacing = 8f;
+                float maxWidth = 0f;
+
+                foreach (var line in lines)
+                {
+                    var tex = _textRenderer.GetTextTexture(line, GameTextPink, size);
+                    textures.Add(tex);
+                    totalHeight += tex.Height;
+                    if (tex.Width > maxWidth) maxWidth = tex.Width;
+                }
+
+                totalHeight += spacing * (textures.Count - 1);
+
+                float startY = (560 - totalHeight) / 2f;
+                for (int i = 0; i < textures.Count; i++)
+                {
+                    var tex = textures[i];
+                    var pos = new Vector2((960 - tex.Width) / 2f, startY);
+                    _spriteBatch.Draw(tex, pos, Color.White);
+                    startY += tex.Height + spacing;
+                }
+            }
+        }
+
+        private void DrawCenteredTextFit(string text, Rectangle rect, Color color, float maxSize = 24f, float minSize = 10f)
+        {
+            // Try decreasing sizes until the text fits within rect width
+            for (var size = maxSize; size >= minSize; size -= 1f)
+            {
+                var texture = _textRenderer.GetTextTexture(text, color, size);
+                if (texture.Width <= rect.Width - 8)
+                {
+                    var position = new Vector2(rect.X + (rect.Width - texture.Width) / 2, rect.Y + (rect.Height - texture.Height) / 2);
+                    _spriteBatch.Draw(texture, position, Color.White);
+                    return;
+                }
+            }
+            // Fallback: draw at min size
+            var fallback = _textRenderer.GetTextTexture(text, color, minSize);
+            var posFallback = new Vector2(rect.X + (rect.Width - fallback.Width) / 2, rect.Y + (rect.Height - fallback.Height) / 2);
+            _spriteBatch.Draw(fallback, posFallback, Color.White);
         }
 
         private void DrawText(string text, Vector2 position, Color color)

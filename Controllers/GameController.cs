@@ -13,6 +13,8 @@ namespace CatMergeRowPaw.Controllers
         public bool HasCatReward { get; private set; }
         public bool IsPaused { get; set; }
         public bool ResetMatch3OnNextReturn { get; private set; }
+        public bool ShowMatch3Instruction { get; set; }
+        public bool ShowMergeInstruction { get; set; }
         public bool StretchToFill = true;
         private readonly List<Cat> _catInventory = new();
         public IReadOnlyList<Cat> CatInventory => _catInventory.AsReadOnly();
